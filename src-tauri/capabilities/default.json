@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Default capability for the main window (no JS-side IPC is used today).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

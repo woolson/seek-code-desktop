@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+*.log
+
+# Cache & temp
+.cache/
+*.tmp
+*.swp
+
+# Build output (generated icon.png, app bundles)
+build/
+dist/
+*.dmg
+*.app
+*.pkg
+
+# Rust / Tauri build output
+src-tauri/target/
+src-tauri/gen/
+
+# Downloaded at setup time (npm run setup)
+src-tauri/binaries/
+src-tauri/resources/dsh/

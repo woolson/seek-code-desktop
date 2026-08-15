@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8" />
+	<title>SeekCode</title>
+	<style>
+		html, body {
+			height: 100%;
+			margin: 0;
+			overscroll-behavior: none;
+			background: #10141c;
+			color: #8b93a7;
+			font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			user-select: none;
+		}
+		.loading {
+			font-size: 14px;
+			letter-spacing: 0.02em;
+			opacity: 0.85;
+		}
+		.loading::after {
+			content: "";
+			animation: dots 1.2s steps(4, end) infinite;
+		}
+		@keyframes dots {
+			0% { content: ""; }
+			25% { content: "."; }
+			50% { content: ".."; }
+			75% { content: "..."; }
+		}
+	</style>
+</head>
+<body>
+	<div class="loading">Starting DeepSeek Harness</div>
+</body>
+</html>

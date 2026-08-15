@@ -1,0 +1,26 @@
+{
+  "name": "seekcode",
+  "productName": "SeekCode",
+  "version": "0.1.0",
+  "description": "SeekCode — a native macOS desktop app for the DeepSeek Harness (@deepseek-ai/dsh), built with Rust + Tauri.",
+  "license": "MIT",
+  "author": "SeekCode",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "setup": "node scripts/fetch-node.mjs && node scripts/install-dsh.mjs",
+    "icon": "node scripts/make-icon.mjs && tauri icon build/icon.png",
+    "start": "npm run setup && tauri dev",
+    "smoke": "npm run setup && tauri build --debug --no-bundle && SEEKCODE_SMOKE=1 ./src-tauri/target/debug/seekcode",
+    "pack": "tauri build --bundles app",
+    "dist": "tauri build --bundles app && node scripts/make-dmg.mjs",
+    "dist:arm64": "tauri build --bundles app --target aarch64-apple-darwin && node scripts/make-dmg.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.0-rc.6"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.4"
+  }
+}

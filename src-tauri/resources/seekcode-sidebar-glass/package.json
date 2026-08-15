@@ -1,0 +1,22 @@
+{
+	"name": "seekcode-sidebar-glass",
+	"version": "0.1.0",
+	"description": "SeekCode client plugin: frosted-glass (backdrop-blur) treatment for the DSH session sidebar.",
+	"type": "module",
+	"main": "lib/index.js",
+	"license": "MIT",
+	"exports": {
+		".": "./lib/index.js",
+		"./client": "./client/client.js",
+		"./package.json": "./package.json"
+	},
+	"dsh": {
+		"bundle": {
+			"patch": "./cordis.patch.yml"
+		},
+		"client": {
+			"inject": [],
+			"platform": "web"
+		}
+	}
+}
