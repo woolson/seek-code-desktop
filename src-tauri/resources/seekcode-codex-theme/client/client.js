@@ -265,6 +265,20 @@ body:not([data-ds-dark-theme]) > ._card_1b2ny_13 > [class*='_copied_'] {
 body { font-family: var(--seekcode-codex-font-family) !important; font-size: var(--seekcode-codex-font-size) !important; }
 button, input, textarea, select { font-family: inherit !important; font-size: inherit !important; }
 
+/*
+ * DSH's composer card and user bubble hard-code 16px/24px instead of
+ * referencing the --dsw-font-* token scale, so the textarea (font-size:
+ * inherit) never reacts to the font-size preset. Drive them through the
+ * same delta as every other token. [data-composer-card] is a stable
+ * contract attribute; the bubble has none, so it keeps the hashed class
+ * like the rest of this stylesheet.
+ */
+[data-composer-card],
+.gdEzaW_bubble {
+	font-size: calc(16px + var(--seekcode-codex-font-delta)) !important;
+	line-height: calc(24px + var(--seekcode-codex-font-delta)) !important;
+}
+
 .seekcodeCodexThemeSettings { color: var(--dsw-alias-label-primary); width: 100%; }
 .seekcodeCodexThemeGroup { display: flex; flex-direction: column; width: 100%; }
 .seekcodeCodexThemeRow { border-bottom: 1px solid var(--dsw-alias-border-l2); display: flex; align-items: center; gap: 8px; padding: 16px 0; }

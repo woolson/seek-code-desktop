@@ -6,6 +6,15 @@ SeekCode 是一个基于 [DeepSeek Harness](https://github.com/deepseek-ai/deeps
 
 > SeekCode 是建立在 DeepSeek Harness 之上的独立项目，并非 DeepSeek 官方桌面客户端。DSH 本身的功能归上游项目所有；下文会明确区分“官方能力”和“SeekCode 新增能力”。
 
+## 界面预览
+
+SeekCode 默认启用 Codex 风格外观，浅色与深色主题均内置在 `seekcode-codex-theme` 插件中，可在“设置 → 外观”里实时切换。
+
+| 浅色主题 | 深色主题 |
+| --- | --- |
+| ![浅色主界面](assets/light-1.webp) | ![深色主界面](assets/dark-1.webp) |
+| ![浅色会话界面](assets/light-2.webp) | ![深色会话界面](assets/dark-2.webp) |
+
 ## 这个仓库做了什么
 
 这个仓库把 DSH 的 Web profile、固定版本的 Node.js 和一组默认插件打包进 Tauri 2 + Rust 桌面壳：
@@ -288,7 +297,7 @@ scripts/
   prepare-runtime.mjs     裁剪、验证并压缩 Release 运行时
   make-dmg.mjs            生成 DMG
   make-updater-json.mjs   生成 GitHub Release 使用的 latest.json
-assets/                   App 与 DMG 图标、DMG 背景资源
+assets/                   App 与 DMG 图标、DMG 背景资源、界面预览截图（WebP）
 web/index.html            Harness 启动等待页
 ```
 
