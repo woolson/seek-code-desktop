@@ -17,6 +17,7 @@ pub const ID_ZOOM_RESET: &str = "seekcode.zoom-reset";
 pub const ID_RESTART_HARNESS: &str = "seekcode.restart-harness";
 pub const ID_OPEN_DSH_HOME: &str = "seekcode.open-dsh-home";
 pub const ID_OPEN_LOG: &str = "seekcode.open-log";
+pub const ID_CHECK_UPDATES: &str = "seekcode.check-updates";
 pub const ID_OPEN_GITHUB: &str = "seekcode.open-github";
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
@@ -40,6 +41,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
 		true,
 		&[
 			&PredefinedMenuItem::about(app, Some("SeekCode"), Some(about))?,
+			&MenuItem::with_id(app, ID_CHECK_UPDATES, "Check for Updates…", true, None::<&str>)?,
 			&PredefinedMenuItem::separator(app)?,
 			// macOS convention: Settings… right after About, on Cmd+,.
 			&MenuItem::with_id(app, ID_OPEN_SETTINGS, "Settings…", true, Some("CmdOrCtrl+,"))?,

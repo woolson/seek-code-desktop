@@ -1,0 +1,11 @@
+{
+  "name": "seekcode-default-plugins",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pinned third-party DSH plugins bundled with SeekCode.",
+  "dependencies": {
+    "dsh-better-sidebar": "0.12.2",
+    "dsh-global-rules": "https://codeload.github.com/badai147/dsh-global-rules/tar.gz/2ed39cc22c636d09ed7b65c30805a523fc713f04",
+    "dshmarket": "1.5.0"
+  }
+}

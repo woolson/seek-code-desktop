@@ -13,17 +13,22 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["devtools", "macos-private-api", "webview-data-url"] }
 tauri-plugin-single-instance = "2"
 tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2.10.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 libc = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"
 block = "0.1"
+# Native sidebar-only NSVisualEffectView behind the transparent webview.
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSView", "NSVisualEffectView"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSGeometry"] }
 
 [profile.release]
-# Note: `lto = true` / `strip = true` corrupt proc-macro dylibs on this
-# toolchain (rustc 1.97 / macOS 27), making `tauri build` fail with
-# "can't find crate for tauri_macros". Keep the default linker settings.
+# Whole-profile `lto` / `strip` corrupt proc-macro dylibs on this toolchain
+# (rustc 1.97 / macOS 27). build.rs strips only the final SeekCode binary via
+# a target-specific linker argument, leaving host proc macros untouched.
 lto = false
 strip = false

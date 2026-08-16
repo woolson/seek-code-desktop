@@ -6,16 +6,25 @@
   "license": "MIT",
   "author": "SeekCode",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.19"
+  },
+  "seekcodeRuntime": {
+    "nodeVersion": "22.19.0",
+    "nodeDarwinArm64ArchiveSha256": "c59006db713c770d6ec63ae16cb3edc11f49ee093b5c415d667bb4f436c6526d",
+    "manifestSchemaVersion": 3
   },
   "scripts": {
-    "setup": "node scripts/fetch-node.mjs && node scripts/install-dsh.mjs",
+    "setup": "node scripts/fetch-node.mjs && node scripts/install-dsh.mjs && node scripts/install-default-plugins.mjs",
+    "prepare:runtime": "node scripts/prepare-runtime.mjs",
+    "prepare:bundle": "npm run setup && npm run prepare:runtime",
+    "updater:manifest": "node scripts/make-updater-json.mjs",
+    "release:build": "./release.sh",
     "icon": "node scripts/make-icon.mjs && tauri icon build/icon.png",
     "start": "npm run setup && tauri dev",
     "smoke": "npm run setup && tauri build --debug --no-bundle && SEEKCODE_SMOKE=1 ./src-tauri/target/debug/seekcode",
-    "pack": "tauri build --bundles app",
-    "dist": "tauri build --bundles app && node scripts/make-dmg.mjs",
-    "dist:arm64": "tauri build --bundles app --target aarch64-apple-darwin && node scripts/make-dmg.mjs"
+    "pack": "npm run prepare:bundle && tauri build --bundles app",
+    "dist": "npm run prepare:bundle && tauri build --bundles app && npm run updater:manifest && node scripts/make-dmg.mjs",
+    "dist:arm64": "npm run prepare:bundle && tauri build --bundles app --target aarch64-apple-darwin && npm run updater:manifest && node scripts/make-dmg.mjs"
   },
   "dependencies": {
     "@deepseek-ai/dsh": "0.1.0-rc.6"

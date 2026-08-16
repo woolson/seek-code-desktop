@@ -48,6 +48,14 @@ pub struct HarnessConfig {
 	pub dsh_home: PathBuf,
 	/// Where stdout/stderr + supervisor lines are appended.
 	pub log_file: PathBuf,
+	/// Optional `--patch` overlay for the harness invocation. The shell uses
+	/// it to configure bundled plugins (e.g. `allowRestart: false` for the
+	/// market: its detached self-restart would escape this supervisor). Only
+	/// passed when the file exists, so a missing overlay never blocks a boot.
+	pub market_patch: Option<PathBuf>,
+	/// Directories prepended to PATH for GUI launches. This exposes the
+	/// bundled Node and DSH's vendored pnpm to plugins such as dshmarket.
+	pub tool_paths: Vec<PathBuf>,
 }
 
 /// Events the supervisor emits on its worker thread.
@@ -187,14 +195,30 @@ impl<F: Fn(Event) + Send + 'static> Inner<F> {
 		self.stopping = false;
 
 		let entry = self.config.dsh_entry.display().to_string();
-		self.log(&format!(
-			"spawn: {} {entry} --profile web --port 0 --host 127.0.0.1",
-			self.config.node_bin.display()
-		));
+		let mut args = vec![entry, "--profile".into(), "web".into()];
+		if let Some(patch) = &self.config.market_patch {
+			if patch.is_file() {
+				args.push("--patch".into());
+				args.push(patch.display().to_string());
+			}
+		}
+		// Launcher flags must precede the web app's own arguments: dsh uses
+		// pass-through parsing, so everything after --port belongs to the app.
+		args.extend(["--port".into(), "0".into(), "--host".into(), "127.0.0.1".into()]);
+		self.log(&format!("spawn: {} {}", self.config.node_bin.display(), args.join(" ")));
 
 		let mut cmd = Command::new(&self.config.node_bin);
-		cmd.args([&entry, "--profile", "web", "--port", "0", "--host", "127.0.0.1"]);
+		cmd.args(&args);
 		cmd.env("DSH_HOME", &self.config.dsh_home);
+		let mut path_parts = self.config.tool_paths.clone();
+		if let Some(inherited) = std::env::var_os("PATH") {
+			path_parts.extend(std::env::split_paths(&inherited));
+		} else {
+			path_parts.extend([PathBuf::from("/usr/bin"), PathBuf::from("/bin"), PathBuf::from("/usr/sbin"), PathBuf::from("/sbin")]);
+		}
+		if let Ok(path) = std::env::join_paths(path_parts) {
+			cmd.env("PATH", path);
+		}
 		cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
 
 		let mut child = match cmd.spawn() {

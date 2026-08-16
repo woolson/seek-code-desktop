@@ -17,12 +17,21 @@
   "bundle": {
     "active": true,
     "targets": ["app"],
+    "createUpdaterArtifacts": true,
     "category": "DeveloperTool",
     "icon": ["icons/icon.icns", "icons/icon.png"],
-    "resources": ["resources/dsh", "resources/seekcode-market"],
+    "resources": ["resources/runtime-bundle", "resources/seekcode-codex-theme"],
     "externalBin": ["binaries/node"],
     "macOS": {
       "minimumSystemVersion": "12.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUzOTQ5MDZCOTNERDkyQUUKUldTdWt0MlRhNUNVNHhQbHIxTk1Sa0tiTHdXbTdZNDYyRWtlMXZMYk43T0xKYm5FcVV6akhlN1MK",
+      "endpoints": [
+        "https://github.com/woolson/seek-code-desktop/releases/latest/download/latest.json"
+      ]
     }
   }
 }

@@ -24,3 +24,6 @@ src-tauri/gen/
 # Downloaded at setup time (npm run setup)
 src-tauri/binaries/
 src-tauri/resources/dsh/
+src-tauri/resources/marketplace/
+src-tauri/resources/runtime-bundle/dsh-runtime.tar.gz
+src-tauri/resources/runtime-bundle/dsh-runtime.json

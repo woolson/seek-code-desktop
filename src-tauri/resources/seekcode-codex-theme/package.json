@@ -1,0 +1,24 @@
+{
+	"name": "seekcode-codex-theme",
+	"version": "0.1.0",
+	"description": "SeekCode 内置的 Codex 风格主题，提供透明侧边栏、字体与会话统计等实时外观设置。",
+	"type": "module",
+	"main": "lib/index.js",
+	"license": "MIT",
+	"exports": {
+		".": "./lib/index.js",
+		"./client": "./client/client.js",
+		"./package.json": "./package.json"
+	},
+	"dsh": {
+		"bundle": {
+			"patch": "./cordis.patch.yml"
+		},
+		"client": {
+			"inject": [
+				"@deepseek-ai/dsh-client-ui-settings"
+			],
+			"platform": "web"
+		}
+	}
+}

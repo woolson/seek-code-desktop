@@ -1,0 +1,4 @@
+# Mount the SeekCode-owned Codex theme as a first-class DSH client plugin.
+- insert:
+    - id: seekcode-codex-theme
+      name: seekcode-codex-theme

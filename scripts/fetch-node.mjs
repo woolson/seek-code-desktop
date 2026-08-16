@@ -9,8 +9,9 @@
 // Output: src-tauri/binaries/node-aarch64-apple-darwin  (Tauri externalBin
 // naming: <name>-<target-triple>; the bundled app renames it to just "node").
 
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { chmodSync, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { Readable } from "node:stream";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,18 +21,14 @@ const ROOT = join(__dirname, "..");
 const OUT_DIR = join(ROOT, "src-tauri", "binaries");
 const CACHE_DIR = join(ROOT, ".cache", "node");
 const TRIPLE = "aarch64-apple-darwin"; // Apple Silicon macOS (this app's only target)
-
-/** Node version to bundle; default: the Node running this script. */
-function nodeVersion() {
-	const fromEnv = process.env.NODE_VERSION;
-	if (fromEnv) return fromEnv.replace(/^v/, "");
-	return process.versions.node;
+const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+const version = manifest.seekcodeRuntime?.nodeVersion;
+if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) {
+	throw new Error("package.json seekcodeRuntime.nodeVersion must be an exact x.y.z version");
 }
-
-async function fetchJson(url) {
-	const res = await fetch(url);
-	if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
-	return res.json();
+const expectedSha256 = manifest.seekcodeRuntime?.nodeDarwinArm64ArchiveSha256;
+if (!/^[0-9a-f]{64}$/.test(expectedSha256 ?? "")) {
+	throw new Error("package.json seekcodeRuntime.nodeDarwinArm64ArchiveSha256 must be a SHA-256 digest");
 }
 
 async function download(url, dest) {
@@ -46,55 +43,37 @@ async function download(url, dest) {
 	});
 }
 
-async function resolveVersion(want) {
-	// The pinned version usually exists; fall back to latest-v22.x if not.
-	try {
-		const res = await fetch(`https://nodejs.org/dist/v${want}/`);
-		if (res.ok) return want;
-	} catch {
-		// network hiccup — fall through to the index
-	}
-	const index = await fetchJson("https://nodejs.org/dist/latest-v22.x/index.json");
-	const latest = index[0].version.replace(/^v/, "");
-	console.warn(`  note: v${want} not found on nodejs.org, using latest v22.x: v${latest}`);
-	return latest;
-}
-
-const version = await resolveVersion(nodeVersion());
 const base = `node-v${version}-darwin-arm64`;
 const tarballUrl = `https://nodejs.org/dist/v${version}/${base}.tar.gz`;
 const tarball = join(CACHE_DIR, `${base}.tar.gz`);
 const out = join(OUT_DIR, `node-${TRIPLE}`);
-const shaUrl = `${tarballUrl}.sha256`;
-const shaFile = join(CACHE_DIR, `${base}.sha256`);
 
 mkdirSync(CACHE_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
 if (!existsSync(tarball)) await download(tarballUrl, tarball);
 
-// verify the tarball against nodejs.org's SHASUMS256.txt
-try {
-	const sums = await (await fetch(`https://nodejs.org/dist/v${version}/SHASUMS256.txt`)).text();
-	const line = sums.split("\n").find((l) => l.includes(`${base}.tar.gz`));
-	if (!line) throw new Error("tarball missing from SHASUMS256.txt");
-	const shasum = line.trim().split(/\s+/)[0];
-	const actual = createHash("sha256").update(readFileSync(tarball)).digest("hex");
-	if (actual !== shasum) throw new Error(`sha256 mismatch for ${tarball}`);
-	console.log(`  sha256 ok: ${shasum.slice(0, 16)}…`);
-} catch (error) {
-	console.warn(`  warn: could not verify sha256 (${error.message})`);
-}
-void shaFile;
+// Verify every cached or freshly downloaded tarball against the official
+// digest pinned beside the exact Node version. This stays fail-closed while
+// allowing repeat development builds to work offline.
+const actual = createHash("sha256").update(readFileSync(tarball)).digest("hex");
+if (actual !== expectedSha256) throw new Error(`sha256 mismatch for ${tarball}`);
+console.log(`  sha256 ok: ${expectedSha256.slice(0, 16)}…`);
 
 const extractDir = join(CACHE_DIR, base);
 rmSync(extractDir, { recursive: true, force: true });
 mkdirSync(extractDir, { recursive: true });
 
 // extract just bin/node from the tarball (avoids pulling docs/lib/etc.)
-const { execFileSync } = await import("node:child_process");
 execFileSync("tar", ["-xzf", tarball, "-C", extractDir, `${base}/bin/node`], { stdio: "inherit" });
 const extracted = join(extractDir, base, "bin", "node");
+
+// The official binary carries local symbols that are unnecessary in the
+// packaged sidecar. Strip before bundling, then restore a valid ad-hoc code
+// signature so raw debug/smoke runs can execute it too. A configured Tauri
+// release identity will replace this signature while signing the app bundle.
+execFileSync("/usr/bin/strip", ["-x", extracted], { stdio: "inherit" });
+execFileSync("/usr/bin/codesign", ["--force", "--sign", "-", extracted], { stdio: "inherit" });
 renameSync(extracted, out);
 chmodSync(out, 0o755);
 rmSync(extractDir, { recursive: true, force: true });
